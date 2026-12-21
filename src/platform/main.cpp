@@ -4,11 +4,18 @@
 #include <imgui.h>
 #include <rlImGui.h>
 
+#include <gameMain.h>
+
 int main()
 {
+#if PRODUCTION_BUILD == 1
+	SetTraceLogLevel(LOG_NONE);
+#endif
 
 	SetConfigFlags(FLAG_WINDOW_RESIZABLE);
 	InitWindow(800, 450, "window name");
+	SetExitKey(KEY_NULL); // Disable Esc from closing window
+	SetTargetFPS(240); 
 
 	#pragma region imgui
 		rlImGuiSetup(true);
@@ -36,10 +43,14 @@ int main()
 	
 	#pragma endregion
 
+	if (!initGame()) {
+		return 0;
+	}
+
 	while (!WindowShouldClose())
 	{
 		BeginDrawing();
-		ClearBackground(RAYWHITE);
+		ClearBackground(BLACK);
 
 		#pragma region imgui
 			rlImGuiBegin();
@@ -50,33 +61,9 @@ int main()
 			ImGui::PopStyleColor(2);
 		#pragma endregion
 
-		Color c;
-		c.r = 255;
-		c.g = 0;
-		c.b = 200;
-		c.a = 255;
-
-		DrawRectangle(50, 50, 100, 100, { 255, 0, 0, 127 });
-		DrawRectangle(75, 75, 100, 100, { 0, 255, 0, 127 });
-
-		DrawText("Congrats! You created your first window!", 190, 200, 20, c);
-
-
-		ImGui::Begin("test");
-
-		ImGui::Text("hello");
-		ImGui::Button("button");
-
-		ImGui::End();
-
-		ImGui::Begin("second window");
-
-		ImGui::Text("hello");
-		ImGui::Separator();
-		ImGui::NewLine();
-		static float a = 0;
-		ImGui::SliderFloat("slider", &a, 0, 1);
-		ImGui::End();
+		if (!updateGame()) {
+			CloseWindow();
+		}
 
 		#pragma region imgui
 			rlImGuiEnd();
@@ -84,10 +71,14 @@ int main()
 
 		EndDrawing();
 	}
+	CloseWindow();
+
+	closeGame();
+
 	#pragma region imgui
 		rlImGuiShutdown();
 	#pragma endregion
-	CloseWindow();
+	
 
 	return 0;
 }
